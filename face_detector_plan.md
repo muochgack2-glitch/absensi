@@ -1,37 +1,69 @@
 # 📋 Plan Pengembangan — Face Recognition Attendance
 > **Proyek:** Sistem Absensi SMK PGRI Blora  
-> **Repo:** https://github.com/muochgack2-glitch/absensi  
+> **Repo:** https://github.com/muochgack2-glitch/Absensi.git  
 > **Target:** Absensi wajah otomatis (tanpa QR) + fallback hybrid  
-> **Server:** aaPanel spek tinggi
+> **Infrastruktur:** 2 Server Terpisah (Server Utama Produksi & Server Cadangan Testing AI — sama-sama aaPanel)
 
 ---
 
-## 🌿 Strategi Branch
+## 🌿 Strategi Branch & Isolasi 2 Server
 
 ```
-GitHub Repo
-├── main     ← 🟢 PRODUKSI  (server live, siswa scan QR — tidak disentuh)
-└── staging  ← 🔵 PENGEMBANGAN  (face recognition, aman dari produksi)
+GitHub Repo (muochgack2-glitch/Absensi)
+├── main     ──► git pull origin main     ──► 🟢 SERVER UTAMA (aaPanel Produksi — QR live)
+│      │
+│      └── (opsional: merge bugfix searah main → staging bila dibutuhkan)
+│
+└── staging  ──► git pull origin staging  ──► 🔵 SERVER CADANGAN (aaPanel Terpisah — Testing AI)
 ```
 
-| | `main` | `staging` |
+| Aspek | Branch `main` (Server Utama) | Branch `staging` (Server Cadangan) |
 |---|---|---|
-| Server | Produksi (live) | aaPanel folder terpisah |
-| Database | `absensi` (data nyata) | `absensi_staging` (data dummy) |
-| Boleh error? | ❌ | ✅ |
-| Siapa akses | Siswa + guru | Developer + admin |
+| **Server** | aaPanel Utama (Produksi live) | aaPanel Cadangan (VPS/mesin terpisah, spek tinggi) |
+| **Folder App** | `/www/wwwroot/absensi` | `/www/wwwroot/absensi_staging` (atau `/www/wwwroot/absensi` di server cadangan) |
+| **Database** | MySQL produksi (data siswa & absensi nyata) | MySQL lokal Server Cadangan (`absensi_staging` / salinan dummy) |
+| **WA Gateway** | Aktif (kirim notifikasi ke ortu & guru) | **Nonaktif / nomor test** (cegah WA palsu ke ortu saat uji coba) |
+| **Boleh error?** | ❌ Tidak | ✅ Ya |
+| **Pengguna** | Siswa + guru + petugas | Developer + admin (testing) |
 
-### Setup Branch
+### Setup Branch & Server Cadangan
 ```bash
-# Lokal — buat branch staging dari main
-git checkout main && git pull origin main
+# 1. Di komputer lokal — buat branch staging dari main
+git checkout main
+git pull origin main
 git checkout -b staging
-git push origin staging
+git push -u origin staging
 
-# Server aaPanel — clone ke folder baru
+# 2. Di Server Cadangan (aaPanel terpisah) — clone khusus branch staging
 cd /www/wwwroot
-git clone -b staging https://github.com/muochgack2-glitch/absensi.git absensi_staging
+git clone -b staging https://github.com/muochgack2-glitch/Absensi.git absensi_staging
 ```
+
+### 🔄 Alur Kerja Paralel (Bug Fix `main` vs Testing AI `staging`)
+
+1. **Saat testing AI di Server Cadangan (`staging`)**:
+   - Semua kode Face Recognition (Laravel + FastAPI) hanya di-commit ke branch `staging` dan di-push ke `origin/staging`.
+   - Server Cadangan melakukan `git pull origin staging`.
+   - **Server Utama tetap di `main`** — absensi QR berjalan normal tanpa terpengaruh error/restart di Server Cadangan.
+
+2. **Saat ada bug fix mendadak di Server Utama (`main`)**:
+   - Perbaiki bug di branch `main` (lokal) → commit → `git push origin main`.
+   - Di **Server Utama**, jalankan `git pull origin main`.
+   - **Branch `staging` dan Server Cadangan tidak ikut berubah**, sehingga testing AI tidak terganggu.
+
+3. **Sinkronisasi bug fix dari `main` ke `staging` (opsional, searah)**:
+   - Jika perbaikan bug di `main` juga diperlukan di Server Cadangan, lakukan di lokal:
+     ```bash
+     git checkout staging
+     git merge main
+     git push origin staging
+     ```
+   - Lalu di Server Cadangan jalankan `git pull origin staging`.
+   - Jangan pernah merge `staging` ke `main` sebelum fitur AI lolos testing (Fase 5).
+
+4. **Aturan Update di Server**:
+   - Untuk update rutin, gunakan `git pull origin <branch>` (jangan gunakan `quick-deploy.sh` karena script tersebut menghapus folder dan clone ulang branch default `main`).
+   - Jangan edit kode langsung di server; selalu edit dari lokal → commit → push → pull di server tujuan.
 
 ---
 
@@ -205,27 +237,31 @@ Mode Absensi            [Pengaturan di halaman Settings]
 
 ---
 
-## 🏗️ Arsitektur di aaPanel
+## 🏗️ Arsitektur di aaPanel (Server Cadangan Terpisah)
 
 ```
-aaPanel Server (spek tinggi)
+Server Cadangan — aaPanel (terpisah dari Server Utama)
 │
-├── Port 80/443   Nginx → Laravel (PHP)          ← web absensi (sudah ada)
+├── Port 80/443   Nginx + PHP-FPM → Laravel        ← branch staging
 │                         /www/wwwroot/absensi_staging
 │
-├── Port 8001     FastAPI (Python)               ← SERVICE BARU
+├── Port 8001     FastAPI (Python)                 ← SERVICE BARU (lokal di Server Cadangan)
 │                         /www/wwwroot/face-service
 │                         (dimanage Supervisor di aaPanel)
 │
-├── MySQL         absensi_staging                ← DB staging + face_embedding
+├── MySQL Lokal   absensi_staging                  ← DB testing terpisah + face_embedding
+│
+├── .env Staging  WA Gateway dummy/nonaktif        ← wajib terpisah dari WA produksi
 │
 └── Storage       /www/wwwroot/absensi_staging/storage/
-                  ├── qr_codes/                  ← sudah ada
-                  ├── attendance/photos/          ← sudah ada
-                  └── face_enrollment/            ← BARU: foto referensi wajah
+                  ├── qr_codes/
+                  ├── attendance/photos/
+                  └── face_enrollment/             ← BARU: foto referensi wajah
 ```
 
-### Setup FastAPI di aaPanel (Supervisor)
+> **Catatan Isolasi:** Server Utama tetap hanya menjalankan Nginx + PHP-FPM + MySQL + WA Gateway produksi pada branch `main` tanpa Python/FastAPI sampai Fase 5 siap masuk produksi.
+
+### Setup FastAPI di aaPanel Server Cadangan (Supervisor)
 ```bash
 # Install dependencies
 pip install fastapi uvicorn insightface faiss-cpu numpy pillow python-multipart
@@ -271,14 +307,15 @@ ADD COLUMN face_enrolled_at TIMESTAMP NULL COMMENT 'Waktu enrollment wajah terak
 
 ---
 
-## 📅 Roadmap Per Fase (di branch `staging`)
+## 📅 Roadmap Per Fase (di branch `staging` — Server Cadangan)
 
-### Fase 1 — Setup Infrastruktur
-- [ ] Buat branch `staging` dari `main`
-- [ ] Setup folder `absensi_staging` di aaPanel
-- [ ] Install Python, FastAPI, InsightFace, FAISS di server
+### Fase 1 — Setup Infrastruktur (Server Cadangan)
+- [ ] Buat branch `staging` dari `main` dan push ke GitHub
+- [ ] Setup situs & folder `absensi_staging` di **aaPanel Server Cadangan** (clone branch `staging`)
+- [ ] Setup `.env` terpisah, database MySQL `absensi_staging`, dan pastikan WA Gateway nonaktif / pakai nomor test
+- [ ] Install Python, FastAPI, InsightFace, FAISS di Server Cadangan
 - [ ] Buat FastAPI service dasar (`/recognize`, `/enroll`, `/health`)
-- [ ] Setup Supervisor aaPanel untuk FastAPI
+- [ ] Setup Supervisor aaPanel di Server Cadangan untuk FastAPI
 
 ### Fase 2 — Database & Enrollment
 - [ ] Migration: tambah `face_embedding`, `face_enrolled_at`
@@ -292,24 +329,25 @@ ADD COLUMN face_enrolled_at TIMESTAMP NULL COMMENT 'Waktu enrollment wajah terak
 - [ ] Integrasi hasil recognition ke flow absensi existing
 - [ ] Setting mode: Face Only / QR+Face / QR Only
 
-### Fase 4 — Testing & Polish
-- [ ] Uji akurasi dengan siswa asli
+### Fase 4 — Testing & Polish (di Server Cadangan)
+- [ ] Uji akurasi dengan siswa/data uji di Server Cadangan
 - [ ] Tuning threshold similarity
 - [ ] Liveness check (cegah foto dipotret foto)
 - [ ] Fallback: jika wajah gagal → pakai QR
 
-### Fase 5 — Merge ke Produksi
-- [ ] Review lengkap di staging
-- [ ] Merge `staging` → `main`
-- [ ] Deploy + `php artisan migrate` di server produksi
+### Fase 5 — Merge & Rollout ke Server Utama
+- [ ] Review lengkap di Server Cadangan (`staging`)
+- [ ] Merge `staging` → `main` & push ke `origin/main`
+- [ ] Siapkan service FastAPI untuk produksi (install di aaPanel Server Utama atau hubungkan via private network/API aman)
+- [ ] Di Server Utama: `git pull origin main`, `composer install --no-dev`, `npm run build`, dan `php artisan migrate --force`
 
 ---
 
 ## 📌 Catatan Penting
 
 > [!IMPORTANT]
-> Server produksi (`main`) **tidak boleh disentuh** selama pengembangan.
-> Semua eksperimen hanya di branch `staging` dengan database `absensi_staging`.
+> **Isolasi Total Server Utama vs Server Cadangan:**
+> Server Utama (`main`) tidak boleh menyentuh branch `staging`, dan Server Cadangan (`staging`) **tidak boleh** memakai `.env`, database, atau WhatsApp Gateway milik produksi agar uji coba face scan tidak mengirim notifikasi palsu ke orang tua siswa.
 
 > [!TIP]
 > Mulai enrollment dari kelas yang kecil dulu (misal X AKL) untuk validasi akurasi sebelum roll out ke semua siswa.
