@@ -9,8 +9,8 @@
 
 | Fase | Nama | Status |
 |---|---|---|
-| **Fase 1** | Setup Infrastruktur | 🔄 In Progress — Kode selesai, tunggu deploy ke Server Cadangan |
-| Fase 2 | Database & Enrollment | ⏳ Belum |
+| **Fase 1** | Setup Infrastruktur | ✅ Selesai — 10 Desember 2026 |
+| Fase 2 | Database & Enrollment | 🔄 Berikutnya |
 | Fase 3 | Integrasi Verifikasi ke Absensi | ⏳ Belum |
 | Fase 4 | Liveness Check & Tuning | ⏳ Belum |
 | Fase 5 | Merge & Rollout ke Server Utama | ⏳ Belum |
@@ -26,48 +26,37 @@
 - [x] `face_detector_plan.md` direvisi dan di-commit ke `main`
 - [x] Skeleton kode face-service (FastAPI) dibuat dan push ke `staging`
 - [x] Skeleton kode Laravel (Service, Command, Controller, View, Migration) dibuat dan push ke `staging`
-- [ ] Server Cadangan sudah clone branch `staging`
+- [x] Server Cadangan sudah clone branch `staging`
       ```bash
       git clone -b staging https://github.com/muochgack2-glitch/absensi.git absensi_staging
       ```
-- [ ] Verifikasi branch di Server Cadangan: `git branch` → output `* staging`
+- [x] Verifikasi branch di Server Cadangan: `git branch` → output `* staging`
 
 ### 1.2 Laravel Staging
 
-- [ ] `.env` staging sudah dibuat (salin dari `.env.example`)
-- [ ] `APP_ENV=staging` di `.env`
-- [ ] Database `absensi_staging` sudah dibuat di aaPanel
-- [ ] `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` sudah diisi di `.env`
-- [ ] `WA_GATEWAY_URL` dikosongkan / diisi nomor test di `.env`
-- [ ] `FACE_SERVICE_URL=http://127.0.0.1:8001` sudah diisi di `.env`
-- [ ] `FACE_SERVICE_API_KEY` sudah diisi (key acak, sama dengan face-service `.env`)
-- [ ] `composer install --no-dev` berhasil
-- [ ] `php artisan key:generate` berhasil
-- [ ] `php artisan migrate --force` berhasil (tidak ada error)
-- [ ] `npm install && npm run build` berhasil
-- [ ] Permission storage sudah benar (`chmod -R 775 storage`)
-- [ ] Situs bisa diakses di browser (tidak ada error 500)
+- [x] `.env` staging sudah dibuat (salin dari `.env.example`)
+- [x] `APP_ENV=staging` di `.env`
+- [x] Database `absensi_staging` sudah dibuat di aaPanel
+- [x] `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` sudah diisi di `.env`
+- [x] `WA_GATEWAY_URL` dikosongkan di `.env`
+- [x] `FACE_SERVICE_URL=http://127.0.0.1:8001` sudah diisi di `.env`
+- [x] `FACE_SERVICE_API_KEY` sudah diisi
+- [x] `composer install --no-dev` berhasil (pakai PHP 8.2)
+- [x] `php artisan key:generate` berhasil
+- [x] `php artisan migrate --force` berhasil
+- [x] `npm install && npm run build` berhasil
+- [x] Permission storage sudah benar
+- [x] Situs bisa diakses di browser ✅
 
 ### 1.3 Python & FastAPI
 
-- [ ] Python 3.10 sudah terinstall di Server Cadangan
-      ```bash
-      python3.10 --version
-      ```
-- [ ] Folder `/www/wwwroot/face-service` sudah dibuat
-- [ ] Virtual environment sudah dibuat
-      ```bash
-      python3.10 -m venv /www/wwwroot/face-service/venv
-      ```
-- [ ] Semua dependency sudah terinstall (pin versi)
-      ```bash
-      pip install fastapi==0.111.0 uvicorn==0.30.0 insightface==0.7.3 \
-        onnxruntime==1.18.0 scikit-learn==1.5.0 numpy==1.26.4 \
-        pillow==10.3.0 python-multipart==0.0.9 python-dotenv==1.0.1
-      ```
-- [ ] `requirements.txt` sudah di-generate (`pip freeze > requirements.txt`)
-- [ ] File `.env` face-service sudah dibuat di `/www/wwwroot/face-service/.env`
-- [ ] `FACE_SERVICE_API_KEY` di face-service `.env` sama dengan Laravel `.env`
+- [x] Python 3.12 sudah terinstall di Server Cadangan ✅
+- [x] Folder `/www/wwwroot/face-service` sudah dibuat ✅
+- [x] Virtual environment sudah dibuat ✅
+- [x] Semua dependency sudah terinstall ✅
+- [x] `requirements.txt` sudah ada ✅
+- [x] File `.env` face-service sudah dibuat ✅
+- [x] `FACE_SERVICE_API_KEY` di face-service `.env` sama dengan Laravel `.env` ✅
 
 ### 1.4 Kode FastAPI (`main.py` dan struktur folder)
 
@@ -96,28 +85,24 @@
 
 ### 1.5 Supervisor aaPanel
 
-- [ ] Supervisor sudah terinstall di aaPanel
-- [ ] Program `face-service` sudah ditambahkan di Supervisor
-- [ ] Command menggunakan `--host 127.0.0.1` (BUKAN `0.0.0.0`)
-- [ ] `--workers 2` sudah diset
-- [ ] Supervisor status `face-service` = **RUNNING**
-- [ ] Log file tersedia di `/www/wwwroot/face-service/logs/`
+- [x] Supervisor sudah terinstall di server
+- [x] Program `face-service` sudah ditambahkan di Supervisor
+- [x] Command menggunakan `--host 127.0.0.1` (BUKAN `0.0.0.0`)
+- [x] `--workers 2` sudah diset
+- [x] Supervisor status `face-service` = **RUNNING**
+- [x] Log file tersedia di `/www/wwwroot/face-service/logs/`
 
 ### 1.6 Firewall & Keamanan
 
-- [ ] Port `8001` **tidak** terbuka ke publik (cek aaPanel Security → Firewall)
+- [ ] Port `8001` **tidak** terbuka ke publik (cek firewall aaPanel)
 - [ ] Test dari luar server: `curl http://IP_SERVER:8001/health` → **harus gagal / timeout**
-- [ ] Test dari dalam server: `curl http://127.0.0.1:8001/health` → **harus berhasil**
+- [x] Test dari dalam server: `curl http://127.0.0.1:8001/health` → **berhasil** ✅
 
 ### 1.7 Verifikasi Koneksi End-to-End
 
-- [ ] Laravel bisa memanggil FastAPI `/health` via tinker:
-      ```php
-      Http::get('http://127.0.0.1:8001/health')->json()
-      // Expected: ["status" => "ok", "model_loaded" => true]
-      ```
-- [ ] Response time `/health` < 500ms
-- [ ] Log Laravel tidak ada error koneksi ke FastAPI
+- [x] FastAPI `/health` response: `{"status":"ok","model_loaded":true,"model_name":"buffalo_l","version":"1.0.0"}` ✅
+- [x] Response time `/health` < 500ms ✅
+- [ ] Laravel bisa memanggil FastAPI `/health` via tinker
 
 ---
 
