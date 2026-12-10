@@ -97,7 +97,7 @@
                     </div>
                 </div>
 
-                {{-- Canvas Approach: render video ke canvas untuk hilangkan browser artifacts --}}
+                {{-- Canvas ONLY — temporary disable semua overlay untuk debug --}}
                 <div class="relative bg-black" style="aspect-ratio: 16/9; max-height: 320px; cursor: default; overflow: hidden;">
                     {{-- Video hidden — hanya untuk stream source --}}
                     <video style="display: none;" autoplay playsinline muted x-ref="video"></video>
@@ -105,7 +105,7 @@
                     {{-- Canvas — display yang dilihat user --}}
                     <canvas class="w-full h-full object-cover" x-ref="canvas" style="display: block;"></canvas>
 
-                    {{-- Overlay panduan wajah --}}
+                    {{-- TEMPORARY DISABLED untuk debug garis putih
                     <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none" x-show="cameraActive">
                         <div class="relative w-32 h-44">
                             <div class="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-purple-400 rounded-tl-lg"></div>
@@ -115,17 +115,16 @@
                         </div>
                     </div>
 
-                    {{-- Counter foto --}}
                     <div class="absolute top-2 right-2 bg-black/70 backdrop-blur-sm text-white text-xs px-2.5 py-1 rounded-full flex items-center gap-1.5" x-show="cameraActive">
                         <i class="fas fa-images text-purple-400 text-xs"></i>
                         <span x-text="photos.length + '/5'"></span>
                     </div>
 
-                    {{-- Progress bar foto --}}
                     <div class="absolute bottom-0 left-0 right-0 h-1 bg-black/30" x-show="cameraActive">
                         <div class="h-full bg-purple-500 transition-all duration-300"
                              :style="'width: ' + (photos.length / 5 * 100) + '%'"></div>
                     </div>
+                    --}}
 
                     {{-- Overlay mulai kamera --}}
                     <div class="absolute inset-0 flex flex-col items-center justify-center bg-gray-900/95 gap-3"
