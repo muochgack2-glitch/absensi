@@ -98,7 +98,7 @@
                 </div>
 
                 {{-- Video: AGGRESSIVE RESET untuk hilangkan garis putih --}}
-                <div class="relative bg-black select-none" style="aspect-ratio: 16/9; max-height: 320px; cursor: default; overflow: hidden; line-height: 0; display: flex; align-items: center; justify-content: center;">
+                <div class="relative bg-black" style="aspect-ratio: 16/9; max-height: 320px; cursor: default; overflow: hidden; line-height: 0; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; caret-color: transparent;">
                     <video class="w-full h-full object-cover"
                            style="display: block; margin: 0; padding: 0; border: 0 !important; outline: 0 !important; box-shadow: none !important; vertical-align: top; transform: translateZ(0); -webkit-transform: translateZ(0); -webkit-border-before: 0 !important; -webkit-border-after: 0 !important;"
                            autoplay playsinline x-ref="video"
@@ -388,6 +388,16 @@ function faceEnroll() {
 </script>
 
 <style>
+/* HILANGKAN TEXT CURSOR / CARET yang muncul sebagai garis vertikal */
+.relative.bg-black,
+.relative.bg-black *,
+video {
+    caret-color: transparent !important;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    user-select: none !important;
+}
+
 /* AGGRESSIVE VIDEO RESET — hilangkan semua border/outline/spacing browser default */
 video,
 video:focus,
