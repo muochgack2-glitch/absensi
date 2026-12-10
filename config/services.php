@@ -51,6 +51,13 @@ return [
         'base_url' => env('EKALDIK_BASE_URL', ''),
     ],
 
+    'face' => [
+        // URL internal FastAPI face recognition service
+        // Hanya diakses dari localhost — JANGAN expose ke publik
+        'url' => env('FACE_SERVICE_URL', 'http://127.0.0.1:8001'),
+        'key' => env('FACE_SERVICE_API_KEY', ''),
+    ],
+
     'phone_api' => [
         // API key untuk endpoint /api/phone/* (form update HP ortu dari domain lain).
         // Wajib diisi di .env production: PHONE_API_KEY=isi_token_rahasia_panjang

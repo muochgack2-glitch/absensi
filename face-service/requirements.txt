@@ -1,0 +1,13 @@
+# Face Recognition Service — Python Dependencies
+# Pin versi untuk stabilitas di Python 3.10
+# Install: pip install -r requirements.txt
+
+fastapi==0.111.0
+uvicorn==0.30.0
+insightface==0.7.3
+onnxruntime==1.18.0
+scikit-learn==1.5.0
+numpy==1.26.4
+pillow==10.3.0
+python-multipart==0.0.9
+python-dotenv==1.0.1

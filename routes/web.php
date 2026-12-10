@@ -386,4 +386,13 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // ==========================================
+    // Face Recognition Enrollment (Admin + Waka)
+    // ==========================================
+    Route::middleware('role:waka_kesiswaan')->group(function () {
+        Route::get('/attendance/students/{student}/face-enroll',
+            [\App\Http\Controllers\FaceEnrollController::class, 'show'])
+            ->name('face.enroll.show');
+    });
 });

@@ -16,6 +16,7 @@ class AttendanceStudent extends Model
     protected $fillable = [
         'nis', 'nama', 'kelas_id', 'no_hp_ortu', 'no_hp_ortu2',
         'qr_code_path', 'foto_profil', 'is_active', 'tahun_ajaran',
+        'face_embedding', 'face_enrolled_at', 'face_quality',
     ];
 
     /**
@@ -47,8 +48,19 @@ class AttendanceStudent extends Model
     protected function casts(): array
     {
         return [
-            'is_active' => 'boolean',
+            'is_active'        => 'boolean',
+            'face_embedding'   => 'array',
+            'face_enrolled_at' => 'datetime',
+            'face_quality'     => 'float',
         ];
+    }
+
+    /**
+     * Apakah siswa sudah enrollment wajah.
+     */
+    public function hasFaceEnrolled(): bool
+    {
+        return !empty($this->face_embedding);
     }
 
     /**
