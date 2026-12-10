@@ -97,12 +97,13 @@
                     </div>
                 </div>
 
-                {{-- Video: AGGRESSIVE RESET untuk hilangkan garis putih --}}
-                <div class="relative bg-black" style="aspect-ratio: 16/9; max-height: 320px; cursor: default; overflow: hidden; line-height: 0; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; caret-color: transparent;">
-                    <video class="w-full h-full object-cover"
-                           style="display: block; margin: 0; padding: 0; border: 0 !important; outline: 0 !important; box-shadow: none !important; vertical-align: top; transform: translateZ(0); -webkit-transform: translateZ(0); -webkit-border-before: 0 !important; -webkit-border-after: 0 !important;"
-                           autoplay playsinline x-ref="video"
-                           tabindex="-1"></video>
+                {{-- Canvas Approach: render video ke canvas untuk hilangkan browser artifacts --}}
+                <div class="relative bg-black" style="aspect-ratio: 16/9; max-height: 320px; cursor: default; overflow: hidden;">
+                    {{-- Video hidden — hanya untuk stream source --}}
+                    <video style="display: none;" autoplay playsinline muted x-ref="video"></video>
+                    
+                    {{-- Canvas — display yang dilihat user --}}
+                    <canvas class="w-full h-full object-cover" x-ref="canvas" style="display: block;"></canvas>
 
                     {{-- Overlay panduan wajah --}}
                     <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none" x-show="cameraActive">
@@ -297,6 +298,7 @@ function faceEnroll() {
         loading: false,
         flashing: false,
         stream: null,
+        animationId: null,
         toast: { show: false, type: 'success', title: '', message: '' },
 
         async startCamera() {
@@ -304,11 +306,42 @@ function faceEnroll() {
                 this.stream = await navigator.mediaDevices.getUserMedia({
                     video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
                 });
-                this.$refs.video.srcObject = this.stream;
-                this.cameraActive = true;
+                const video = this.$refs.video;
+                video.srcObject = this.stream;
+                
+                // Wait for video ready, then start render loop
+                video.addEventListener('loadedmetadata', () => {
+                    this.cameraActive = true;
+                    this.startRenderLoop();
+                }, { once: true });
             } catch (e) {
                 this.showToast('error', 'Kamera Gagal', e.message);
             }
+        },
+
+        startRenderLoop() {
+            const video = this.$refs.video;
+            const canvas = this.$refs.canvas;
+            const ctx = canvas.getContext('2d');
+            
+            // Set canvas size to match video aspect ratio
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+
+            const render = () => {
+                if (!this.cameraActive || !video.videoWidth) {
+                    return;
+                }
+                
+                // Draw video frame to canvas
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                // Continue loop
+                this.animationId = requestAnimationFrame(render);
+            };
+            
+            render();
         },
 
         stopCamera() {
@@ -316,7 +349,16 @@ function faceEnroll() {
                 this.stream.getTracks().forEach(t => t.stop());
                 this.stream = null;
             }
+            if (this.animationId) {
+                cancelAnimationFrame(this.animationId);
+                this.animationId = null;
+            }
             this.cameraActive = false;
+            
+            // Clear canvas
+            const canvas = this.$refs.canvas;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
         },
 
         capturePhoto() {
@@ -326,11 +368,8 @@ function faceEnroll() {
             this.flashing = true;
             setTimeout(() => this.flashing = false, 150);
 
-            const video  = this.$refs.video;
-            const canvas = document.createElement('canvas');
-            canvas.width  = video.videoWidth  || 640;
-            canvas.height = video.videoHeight || 480;
-            canvas.getContext('2d').drawImage(video, 0, 0);
+            // Capture langsung dari canvas (sudah berisi frame terbaru)
+            const canvas = this.$refs.canvas;
             this.photos.push(canvas.toDataURL('image/jpeg', 0.85));
         },
 
@@ -388,37 +427,10 @@ function faceEnroll() {
 </script>
 
 <style>
-/* HILANGKAN TEXT CURSOR / CARET yang muncul sebagai garis vertikal */
-.relative.bg-black,
-.relative.bg-black *,
-video {
-    caret-color: transparent !important;
-    -webkit-user-select: none !important;
-    -moz-user-select: none !important;
-    user-select: none !important;
-}
-
-/* AGGRESSIVE VIDEO RESET — hilangkan semua border/outline/spacing browser default */
-video,
-video:focus,
-video:focus-visible,
-video::-webkit-media-controls-panel,
-video::-webkit-media-controls {
-    outline: 0 !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    -webkit-appearance: none !important;
-    appearance: none !important;
-}
-
-/* Force GPU rendering untuk hilangkan artefak subpixel */
-video {
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
+/* Canvas approach — no browser video artifacts */
+canvas {
+    display: block;
+    background: #000;
 }
 </style>
 </x-app-layout>
