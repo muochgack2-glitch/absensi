@@ -84,10 +84,10 @@
         <div class="lg:col-span-3 space-y-4">
 
             {{-- Kamera --}}
-            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
-                <div class="px-4 py-3 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
-                    <h3 class="font-semibold text-gray-800 dark:text-white flex items-center gap-2">
-                        <i class="fas fa-video text-purple-500"></i> Kamera
+            <div class="bg-gray-900 dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-700 overflow-hidden">
+                <div class="px-4 py-3 border-b border-gray-700 flex items-center justify-between">
+                    <h3 class="font-semibold text-white flex items-center gap-2">
+                        <i class="fas fa-video text-purple-400"></i> Kamera
                     </h3>
                     <div class="flex items-center gap-3">
                         <span class="text-xs px-2 py-1 rounded-full font-medium"
@@ -97,10 +97,10 @@
                     </div>
                 </div>
 
-                {{-- Video: aspect 16/9 agar proporsional di semua layar --}}
+                {{-- Video: bg-black memastikan tidak ada celah putih --}}
                 <div class="relative bg-black select-none" style="aspect-ratio: 16/9; max-height: 320px; cursor: default;">
-                    <video class="w-full h-full object-cover outline-none select-none"
-                           style="cursor: default; pointer-events: none; outline: none !important; border: none !important; box-shadow: none !important;"
+                    <video class="w-full h-full object-cover outline-none select-none block"
+                           style="cursor: default; pointer-events: none; outline: none !important; border: none !important; box-shadow: none !important; display: block;"
                            autoplay playsinline x-ref="video"
                            tabindex="-1"></video>
 
@@ -147,7 +147,7 @@
                 </div>
 
                 {{-- Tombol di bawah video — selalu terlihat tanpa scroll --}}
-                <div class="p-3 flex gap-2">
+                <div class="p-3 flex gap-2 bg-gray-900">
                     <button @click="startCamera()"
                             x-show="!cameraActive"
                             class="flex-1 py-2.5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2
@@ -159,13 +159,13 @@
                             :disabled="photos.length >= 5"
                             class="flex-1 py-2.5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2
                                    disabled:opacity-40 disabled:cursor-not-allowed
-                                   bg-gray-900 dark:bg-gray-700 hover:bg-gray-800 text-white">
+                                   bg-gray-700 hover:bg-gray-600 text-white">
                         <i class="fas fa-camera"></i>
                         <span x-text="photos.length >= 5 ? 'Foto Penuh (5/5)' : 'Ambil Foto (' + photos.length + '/5)'"></span>
                     </button>
                     <button @click="stopCamera()"
                             x-show="cameraActive"
-                            class="px-3 py-2.5 rounded-xl text-sm transition bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 text-gray-600 dark:text-gray-300"
+                            class="px-3 py-2.5 rounded-xl text-sm transition bg-gray-700 hover:bg-gray-600 text-gray-300"
                             title="Matikan Kamera">
                         <i class="fas fa-stop"></i>
                     </button>
