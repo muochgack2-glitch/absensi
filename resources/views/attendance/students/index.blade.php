@@ -547,6 +547,17 @@
                                 >
                                     <i class="fas fa-edit"></i>
                                 </a>
+
+                                {{-- Enrollment Wajah --}}
+                                @if(auth()->user()?->isAdmin() || auth()->user()?->isWakaKesiswaan())
+                                <a
+                                    href="{{ route('face.enroll.show', $student->id) }}"
+                                    class="{{ $student->hasFaceEnrolled() ? 'text-purple-500 dark:text-purple-400 hover:text-purple-700' : 'text-gray-400 dark:text-gray-500 hover:text-purple-600' }}"
+                                    title="{{ $student->hasFaceEnrolled() ? 'Kelola Wajah (sudah enrolled)' : 'Enrollment Wajah' }}"
+                                >
+                                    <i class="fas fa-camera"></i>
+                                </a>
+                                @endif
                                 
                                 {{-- Delete: admin only --}}
                                 @if(auth()->user()?->isAdmin())
