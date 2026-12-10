@@ -8,7 +8,7 @@
 @endphp
 
 <x-app-layout>
-<div class="max-w-4xl mx-auto space-y-6" x-data="faceEnroll()">
+<div class="space-y-6" x-data="faceEnroll()">
 
     {{-- ── Header Card ── --}}
     <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
