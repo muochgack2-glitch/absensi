@@ -98,8 +98,10 @@
                 </div>
 
                 {{-- Video: aspect 16/9 agar proporsional di semua layar --}}
-                <div class="relative bg-black" style="aspect-ratio: 16/9; max-height: 320px;">
-                    <video class="w-full h-full object-cover" autoplay playsinline x-ref="video"></video>
+                <div class="relative bg-black select-none" style="aspect-ratio: 16/9; max-height: 320px;">
+                    <video class="w-full h-full object-cover outline-none cursor-default select-none"
+                           autoplay playsinline x-ref="video"
+                           tabindex="-1"></video>
 
                     {{-- Overlay panduan wajah --}}
                     <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none" x-show="cameraActive">
