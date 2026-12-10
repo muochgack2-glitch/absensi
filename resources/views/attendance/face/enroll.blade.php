@@ -97,10 +97,10 @@
                     </div>
                 </div>
 
-                {{-- Video: bg-black memastikan tidak ada celah putih --}}
-                <div class="relative bg-black select-none" style="aspect-ratio: 16/9; max-height: 320px; cursor: default;">
-                    <video class="w-full h-full object-cover outline-none select-none block"
-                           style="cursor: default; pointer-events: none; outline: none !important; border: none !important; box-shadow: none !important; display: block;"
+                {{-- Video: AGGRESSIVE RESET untuk hilangkan garis putih --}}
+                <div class="relative bg-black select-none" style="aspect-ratio: 16/9; max-height: 320px; cursor: default; overflow: hidden; line-height: 0; display: flex; align-items: center; justify-content: center;">
+                    <video class="w-full h-full object-cover"
+                           style="display: block; margin: 0; padding: 0; border: 0 !important; outline: 0 !important; box-shadow: none !important; vertical-align: top; transform: translateZ(0); -webkit-transform: translateZ(0); -webkit-border-before: 0 !important; -webkit-border-after: 0 !important;"
                            autoplay playsinline x-ref="video"
                            tabindex="-1"></video>
 
@@ -388,11 +388,27 @@ function faceEnroll() {
 </script>
 
 <style>
-/* Hilangkan focus ring browser pada video element */
-video:focus, video:focus-visible {
-    outline: none !important;
-    border: none !important;
+/* AGGRESSIVE VIDEO RESET — hilangkan semua border/outline/spacing browser default */
+video,
+video:focus,
+video:focus-visible,
+video::-webkit-media-controls-panel,
+video::-webkit-media-controls {
+    outline: 0 !important;
+    border: 0 !important;
     box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+}
+
+/* Force GPU rendering untuk hilangkan artefak subpixel */
+video {
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
 }
 </style>
 </x-app-layout>
