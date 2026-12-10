@@ -94,6 +94,14 @@
                            class="block w-full text-center px-4 py-2.5 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white rounded-lg transition-all duration-200 shadow-md hover:shadow-lg font-medium">
                             <i class="fas fa-edit mr-2"></i> Edit Data
                         </a>
+                        {{-- Enrollment Wajah --}}
+                        @if(auth()->user()?->isAdmin() || auth()->user()?->isWakaKesiswaan())
+                        <a href="{{ route('face.enroll.show', $student) }}"
+                           class="block w-full text-center px-4 py-2.5 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white rounded-lg transition-all duration-200 shadow-md hover:shadow-lg font-medium">
+                            <i class="fas fa-camera mr-2"></i>
+                            {{ $student->hasFaceEnrolled() ? '🟢 Kelola Wajah' : '📷 Enrollment Wajah' }}
+                        </a>
+                        @endif
                         @if($student->qr_code_path)
                         <a href="{{ route('attendance.qr.show', $student->nis) }}" 
                            class="block w-full text-center px-4 py-2.5 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-lg transition-all duration-200 shadow-md hover:shadow-lg font-medium"
