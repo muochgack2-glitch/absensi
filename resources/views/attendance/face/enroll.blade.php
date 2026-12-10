@@ -89,29 +89,31 @@
                     <h3 class="font-semibold text-gray-800 dark:text-white flex items-center gap-2">
                         <i class="fas fa-video text-purple-500"></i> Kamera
                     </h3>
-                    <span class="text-xs px-2 py-1 rounded-full font-medium"
-                          :class="cameraActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'">
-                        <span x-text="cameraActive ? '🔴 Live' : 'Off'"></span>
-                    </span>
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs px-2 py-1 rounded-full font-medium"
+                              :class="cameraActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'">
+                            <span x-text="cameraActive ? '🔴 Live' : 'Off'"></span>
+                        </span>
+                    </div>
                 </div>
 
-                <div class="relative bg-black" style="aspect-ratio: 4/3;">
+                {{-- Video: tinggi fixed agar tombol tidak perlu scroll --}}
+                <div class="relative bg-black" style="height: 260px;">
                     <video class="w-full h-full object-cover" autoplay playsinline x-ref="video"></video>
 
                     {{-- Overlay panduan wajah --}}
                     <div class="absolute inset-0 flex items-center justify-center pointer-events-none" x-show="cameraActive">
-                        {{-- Sudut-sudut guide --}}
-                        <div class="relative w-44 h-52">
-                            <div class="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-purple-400 rounded-tl-lg"></div>
-                            <div class="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-purple-400 rounded-tr-lg"></div>
-                            <div class="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-purple-400 rounded-bl-lg"></div>
-                            <div class="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-purple-400 rounded-br-lg"></div>
+                        <div class="relative w-28 h-36">
+                            <div class="absolute top-0 left-0 w-5 h-5 border-t-4 border-l-4 border-purple-400 rounded-tl-lg"></div>
+                            <div class="absolute top-0 right-0 w-5 h-5 border-t-4 border-r-4 border-purple-400 rounded-tr-lg"></div>
+                            <div class="absolute bottom-0 left-0 w-5 h-5 border-b-4 border-l-4 border-purple-400 rounded-bl-lg"></div>
+                            <div class="absolute bottom-0 right-0 w-5 h-5 border-b-4 border-r-4 border-purple-400 rounded-br-lg"></div>
                         </div>
                     </div>
 
                     {{-- Counter foto --}}
-                    <div class="absolute top-3 right-3 bg-black/70 backdrop-blur-sm text-white text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5" x-show="cameraActive">
-                        <i class="fas fa-images text-purple-400"></i>
+                    <div class="absolute top-2 right-2 bg-black/70 backdrop-blur-sm text-white text-xs px-2.5 py-1 rounded-full flex items-center gap-1.5" x-show="cameraActive">
+                        <i class="fas fa-images text-purple-400 text-xs"></i>
                         <span x-text="photos.length + '/5'"></span>
                     </div>
 
@@ -122,35 +124,44 @@
                     </div>
 
                     {{-- Overlay mulai kamera --}}
-                    <div class="absolute inset-0 flex flex-col items-center justify-center bg-gray-900/95 gap-4"
+                    <div class="absolute inset-0 flex flex-col items-center justify-center bg-gray-900/95 gap-3"
                          x-show="!cameraActive">
-                        <div class="w-20 h-20 rounded-full bg-purple-500/20 flex items-center justify-center">
-                            <i class="fas fa-camera text-purple-400 text-3xl"></i>
+                        <div class="w-14 h-14 rounded-full bg-purple-500/20 flex items-center justify-center">
+                            <i class="fas fa-camera text-purple-400 text-2xl"></i>
                         </div>
                         <div class="text-center">
-                            <p class="text-white font-semibold text-lg">Kamera Belum Aktif</p>
-                            <p class="text-gray-400 text-sm mt-1">Klik tombol di bawah untuk mulai</p>
+                            <p class="text-white font-semibold">Kamera Belum Aktif</p>
+                            <p class="text-gray-400 text-xs mt-0.5">Klik tombol di bawah untuk mulai</p>
                         </div>
-                        <button @click="startCamera()"
-                                class="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-8 py-3 rounded-xl transition shadow-lg shadow-purple-500/30 flex items-center gap-2">
-                            <i class="fas fa-play"></i> Mulai Kamera
-                        </button>
                     </div>
 
-                    {{-- Flash effect saat capture --}}
+                    {{-- Flash effect --}}
                     <div class="absolute inset-0 bg-white pointer-events-none transition-opacity duration-100"
                          :class="flashing ? 'opacity-80' : 'opacity-0'"></div>
                 </div>
 
-                {{-- Tombol Ambil Foto --}}
-                <div class="p-4">
+                {{-- Tombol di bawah video — selalu terlihat tanpa scroll --}}
+                <div class="p-3 flex gap-2">
+                    <button @click="startCamera()"
+                            x-show="!cameraActive"
+                            class="flex-1 py-2.5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2
+                                   bg-purple-600 hover:bg-purple-700 text-white shadow shadow-purple-500/30">
+                        <i class="fas fa-play"></i> Mulai Kamera
+                    </button>
                     <button @click="capturePhoto()"
-                            :disabled="!cameraActive || photos.length >= 5"
-                            class="w-full py-3 rounded-xl font-semibold transition flex items-center justify-center gap-2
+                            x-show="cameraActive"
+                            :disabled="photos.length >= 5"
+                            class="flex-1 py-2.5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2
                                    disabled:opacity-40 disabled:cursor-not-allowed
-                                   bg-gray-900 dark:bg-gray-700 hover:bg-gray-800 dark:hover:bg-gray-600 text-white">
+                                   bg-gray-900 dark:bg-gray-700 hover:bg-gray-800 text-white">
                         <i class="fas fa-camera"></i>
-                        <span x-text="photos.length >= 5 ? 'Foto Sudah Cukup (5/5)' : 'Ambil Foto (' + photos.length + '/5)'"></span>
+                        <span x-text="photos.length >= 5 ? 'Foto Penuh (5/5)' : 'Ambil Foto (' + photos.length + '/5)'"></span>
+                    </button>
+                    <button @click="stopCamera()"
+                            x-show="cameraActive"
+                            class="px-3 py-2.5 rounded-xl text-sm transition bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 text-gray-600 dark:text-gray-300"
+                            title="Matikan Kamera">
+                        <i class="fas fa-stop"></i>
                     </button>
                 </div>
             </div>
@@ -292,6 +303,14 @@ function faceEnroll() {
             } catch (e) {
                 this.showToast('error', 'Kamera Gagal', e.message);
             }
+        },
+
+        stopCamera() {
+            if (this.stream) {
+                this.stream.getTracks().forEach(t => t.stop());
+                this.stream = null;
+            }
+            this.cameraActive = false;
         },
 
         capturePhoto() {
