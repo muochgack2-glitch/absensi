@@ -139,8 +139,11 @@
                     </div>
 
                     {{-- Flash effect --}}
-                    <div class="absolute inset-0 bg-white pointer-events-none transition-opacity duration-100"
-                         :class="flashing ? 'opacity-80' : 'opacity-0'"></div>
+                    <div class="absolute inset-0 bg-white pointer-events-none"
+                         x-show="flashing"
+                         x-transition:enter="transition-opacity duration-75"
+                         x-transition:leave="transition-opacity duration-150"
+                         style="display:none;"></div>
                 </div>
 
                 {{-- Tombol di bawah video — selalu terlihat tanpa scroll --}}
