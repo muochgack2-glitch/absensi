@@ -98,8 +98,9 @@
                 </div>
 
                 {{-- Video: aspect 16/9 agar proporsional di semua layar --}}
-                <div class="relative bg-black select-none" style="aspect-ratio: 16/9; max-height: 320px;">
-                    <video class="w-full h-full object-cover outline-none cursor-default select-none"
+                <div class="relative bg-black select-none" style="aspect-ratio: 16/9; max-height: 320px; cursor: default;">
+                    <video class="w-full h-full object-cover outline-none select-none"
+                           style="cursor: default; pointer-events: none;"
                            autoplay playsinline x-ref="video"
                            tabindex="-1"></video>
 
