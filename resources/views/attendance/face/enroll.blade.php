@@ -8,115 +8,267 @@
 @endphp
 
 <x-app-layout>
-<div class="max-w-2xl mx-auto space-y-6" x-data="faceEnroll()">
+<div class="max-w-4xl mx-auto space-y-6" x-data="faceEnroll()">
 
-    {{-- Header --}}
-    <div class="flex items-center gap-3">
-        <a href="{{ route('attendance.students.show', $student) }}"
-           class="text-gray-400 hover:text-gray-600 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-            </svg>
-        </a>
-        <div>
-            <h1 class="text-xl font-bold text-gray-900">Enrollment Wajah</h1>
-            <p class="text-sm text-gray-500">{{ $student->nama }} — {{ $student->kelas->nama_kelas ?? '-' }}</p>
+    {{-- ── Header Card ── --}}
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <a href="{{ route('attendance.students.index') }}"
+                   class="w-9 h-9 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition text-gray-500">
+                    <i class="fas fa-arrow-left text-sm"></i>
+                </a>
+                {{-- Avatar --}}
+                <div class="w-14 h-14 rounded-2xl overflow-hidden bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-md flex-shrink-0">
+                    @if($student->foto_profil)
+                        <img src="{{ Storage::url($student->foto_profil) }}" class="w-full h-full object-cover">
+                    @else
+                        <span class="text-white font-bold text-xl">{{ strtoupper(substr($student->nama, 0, 1)) }}</span>
+                    @endif
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-gray-900 dark:text-white">{{ $student->nama }}</h1>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">{{ $student->nis }}</span>
+                        <span class="text-gray-300 dark:text-gray-600">•</span>
+                        <span class="text-sm text-gray-500 dark:text-gray-400">{{ $student->kelas->nama_kelas ?? '-' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Badge status --}}
+            @if($student->hasFaceEnrolled())
+                <div class="flex items-center gap-2 px-4 py-2 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700 rounded-xl">
+                    <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                    <span class="text-sm font-semibold text-green-700 dark:text-green-400">Terdaftar</span>
+                </div>
+            @else
+                <div class="flex items-center gap-2 px-4 py-2 bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 rounded-xl">
+                    <div class="w-2 h-2 rounded-full bg-amber-500"></div>
+                    <span class="text-sm font-semibold text-amber-700 dark:text-amber-400">Belum Terdaftar</span>
+                </div>
+            @endif
         </div>
-    </div>
 
-    {{-- Status enrollment --}}
-    <div class="p-4 rounded-xl border
-        {{ $student->hasFaceEnrolled() ? 'bg-green-50 border-green-200' : 'bg-yellow-50 border-yellow-200' }}">
+        {{-- Info enrollment terakhir --}}
         @if($student->hasFaceEnrolled())
-            <span class="text-green-600 font-semibold">✅ Sudah enrollment</span>
-            <span class="text-green-500 text-sm ml-1">
-                — terakhir {{ $student->face_enrolled_at?->diffForHumans() }}
-                (quality: {{ number_format($student->face_quality * 100, 0) }}%)
-            </span>
-        @else
-            <span class="text-yellow-700 font-semibold">⚠️ Belum enrollment</span>
+        <div class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700 grid grid-cols-3 gap-4">
+            <div class="text-center">
+                <p class="text-xs text-gray-400 dark:text-gray-500 mb-1">Quality Score</p>
+                <div class="flex items-center justify-center gap-1">
+                    <div class="w-16 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full {{ $student->face_quality >= 0.8 ? 'bg-green-500' : ($student->face_quality >= 0.6 ? 'bg-amber-500' : 'bg-red-500') }}"
+                             style="width: {{ number_format($student->face_quality * 100, 0) }}%"></div>
+                    </div>
+                    <span class="text-sm font-bold {{ $student->face_quality >= 0.8 ? 'text-green-600' : ($student->face_quality >= 0.6 ? 'text-amber-600' : 'text-red-600') }}">
+                        {{ number_format($student->face_quality * 100, 0) }}%
+                    </span>
+                </div>
+            </div>
+            <div class="text-center">
+                <p class="text-xs text-gray-400 dark:text-gray-500 mb-1">Terakhir Update</p>
+                <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ $student->face_enrolled_at?->diffForHumans() }}</p>
+            </div>
+            <div class="text-center">
+                <p class="text-xs text-gray-400 dark:text-gray-500 mb-1">Tanggal</p>
+                <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ $student->face_enrolled_at?->format('d M Y') }}</p>
+            </div>
+        </div>
         @endif
     </div>
 
-    {{-- Panduan --}}
-    <div class="p-4 bg-blue-50 border border-blue-200 rounded-xl text-sm text-blue-800">
-        <p class="font-semibold mb-1">📋 Cara Enrollment:</p>
-        <ol class="list-decimal ml-4 space-y-1">
-            <li>Pastikan wajah siswa terlihat jelas, pencahayaan cukup</li>
-            <li>Klik <strong>Mulai Kamera</strong>, lalu minta siswa hadap kamera</li>
-            <li>Klik <strong>Ambil Foto</strong> hingga 5 foto dari sudut sedikit berbeda</li>
-            <li>Klik <strong>Simpan Enrollment</strong></li>
-        </ol>
-    </div>
+    {{-- ── Layout 2 Kolom ── --}}
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
 
-    {{-- Kamera --}}
-    <div class="rounded-xl overflow-hidden bg-black aspect-video relative">
-        <video id="enrollCamera" class="w-full h-full object-cover"
-               autoplay playsinline x-ref="video"></video>
+        {{-- Kolom Kiri: Kamera (3/5) --}}
+        <div class="lg:col-span-3 space-y-4">
 
-        {{-- Overlay lingkaran panduan wajah --}}
-        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div class="w-48 h-56 border-4 border-white/60 rounded-full opacity-70"></div>
-        </div>
+            {{-- Kamera --}}
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+                <div class="px-4 py-3 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
+                    <h3 class="font-semibold text-gray-800 dark:text-white flex items-center gap-2">
+                        <i class="fas fa-video text-purple-500"></i> Kamera
+                    </h3>
+                    <span class="text-xs px-2 py-1 rounded-full font-medium"
+                          :class="cameraActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'">
+                        <span x-text="cameraActive ? '🔴 Live' : 'Off'"></span>
+                    </span>
+                </div>
 
-        {{-- Counter foto --}}
-        <div class="absolute top-3 right-3 bg-black/60 text-white text-sm px-3 py-1 rounded-full">
-            <span x-text="photos.length"></span>/5 foto
-        </div>
+                <div class="relative bg-black" style="aspect-ratio: 4/3;">
+                    <video class="w-full h-full object-cover" autoplay playsinline x-ref="video"></video>
 
-        {{-- Tombol mulai kamera --}}
-        <div class="absolute inset-0 flex items-center justify-center bg-black/70"
-             x-show="!cameraActive">
-            <button @click="startCamera()"
-                    class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl transition">
-                📷 Mulai Kamera
-            </button>
-        </div>
-    </div>
+                    {{-- Overlay panduan wajah --}}
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none" x-show="cameraActive">
+                        {{-- Sudut-sudut guide --}}
+                        <div class="relative w-44 h-52">
+                            <div class="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-purple-400 rounded-tl-lg"></div>
+                            <div class="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-purple-400 rounded-tr-lg"></div>
+                            <div class="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-purple-400 rounded-bl-lg"></div>
+                            <div class="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-purple-400 rounded-br-lg"></div>
+                        </div>
+                    </div>
 
-    {{-- Preview foto --}}
-    <div class="grid grid-cols-5 gap-2">
-        <template x-for="(photo, i) in photos" :key="i">
-            <div class="relative aspect-square rounded-lg overflow-hidden bg-gray-100">
-                <img :src="photo" class="w-full h-full object-cover">
-                <button @click="photos.splice(i, 1)"
-                        class="absolute top-1 right-1 bg-red-500 text-white w-5 h-5 rounded-full text-xs flex items-center justify-center">
-                    ×
-                </button>
+                    {{-- Counter foto --}}
+                    <div class="absolute top-3 right-3 bg-black/70 backdrop-blur-sm text-white text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5" x-show="cameraActive">
+                        <i class="fas fa-images text-purple-400"></i>
+                        <span x-text="photos.length + '/5'"></span>
+                    </div>
+
+                    {{-- Progress bar foto --}}
+                    <div class="absolute bottom-0 left-0 right-0 h-1 bg-black/30" x-show="cameraActive">
+                        <div class="h-full bg-purple-500 transition-all duration-300"
+                             :style="'width: ' + (photos.length / 5 * 100) + '%'"></div>
+                    </div>
+
+                    {{-- Overlay mulai kamera --}}
+                    <div class="absolute inset-0 flex flex-col items-center justify-center bg-gray-900/95 gap-4"
+                         x-show="!cameraActive">
+                        <div class="w-20 h-20 rounded-full bg-purple-500/20 flex items-center justify-center">
+                            <i class="fas fa-camera text-purple-400 text-3xl"></i>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-white font-semibold text-lg">Kamera Belum Aktif</p>
+                            <p class="text-gray-400 text-sm mt-1">Klik tombol di bawah untuk mulai</p>
+                        </div>
+                        <button @click="startCamera()"
+                                class="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-8 py-3 rounded-xl transition shadow-lg shadow-purple-500/30 flex items-center gap-2">
+                            <i class="fas fa-play"></i> Mulai Kamera
+                        </button>
+                    </div>
+
+                    {{-- Flash effect saat capture --}}
+                    <div class="absolute inset-0 bg-white pointer-events-none transition-opacity duration-100"
+                         :class="flashing ? 'opacity-80' : 'opacity-0'"></div>
+                </div>
+
+                {{-- Tombol Ambil Foto --}}
+                <div class="p-4">
+                    <button @click="capturePhoto()"
+                            :disabled="!cameraActive || photos.length >= 5"
+                            class="w-full py-3 rounded-xl font-semibold transition flex items-center justify-center gap-2
+                                   disabled:opacity-40 disabled:cursor-not-allowed
+                                   bg-gray-900 dark:bg-gray-700 hover:bg-gray-800 dark:hover:bg-gray-600 text-white">
+                        <i class="fas fa-camera"></i>
+                        <span x-text="photos.length >= 5 ? 'Foto Sudah Cukup (5/5)' : 'Ambil Foto (' + photos.length + '/5)'"></span>
+                    </button>
+                </div>
             </div>
-        </template>
-        <template x-for="i in (5 - photos.length)" :key="'e'+i">
-            <div class="aspect-square rounded-lg bg-gray-100 border-2 border-dashed border-gray-300"></div>
-        </template>
+        </div>
+
+        {{-- Kolom Kanan: Preview + Aksi (2/5) --}}
+        <div class="lg:col-span-2 space-y-4">
+
+            {{-- Preview Foto --}}
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                <div class="px-4 py-3 border-b border-gray-100 dark:border-gray-700">
+                    <h3 class="font-semibold text-gray-800 dark:text-white flex items-center gap-2">
+                        <i class="fas fa-images text-purple-500"></i> Foto Diambil
+                    </h3>
+                </div>
+                <div class="p-4 grid grid-cols-5 gap-2">
+                    <template x-for="(photo, i) in photos" :key="i">
+                        <div class="relative aspect-square rounded-lg overflow-hidden bg-gray-100 group">
+                            <img :src="photo" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                                <button @click="photos.splice(i, 1)"
+                                        class="w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full text-xs flex items-center justify-center transition">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            {{-- Nomor foto --}}
+                            <div class="absolute bottom-0.5 left-0.5 w-4 h-4 bg-black/60 text-white rounded text-xs flex items-center justify-center"
+                                 x-text="i + 1"></div>
+                        </div>
+                    </template>
+                    <template x-for="i in (5 - photos.length)" :key="'e'+i">
+                        <div class="aspect-square rounded-lg bg-gray-50 dark:bg-gray-700 border-2 border-dashed border-gray-200 dark:border-gray-600 flex items-center justify-center">
+                            <i class="fas fa-plus text-gray-300 dark:text-gray-600 text-xs"></i>
+                        </div>
+                    </template>
+                </div>
+                <div class="px-4 pb-3">
+                    <p class="text-xs text-gray-400 dark:text-gray-500 text-center">
+                        Minimal 1 foto, disarankan 3–5 foto dari sudut berbeda
+                    </p>
+                </div>
+            </div>
+
+            {{-- Tips --}}
+            <div class="bg-blue-50 dark:bg-blue-900/20 rounded-2xl border border-blue-100 dark:border-blue-800 p-4">
+                <p class="text-xs font-semibold text-blue-700 dark:text-blue-400 mb-2 flex items-center gap-1">
+                    <i class="fas fa-lightbulb"></i> Tips Foto Bagus
+                </p>
+                <ul class="space-y-1.5">
+                    @foreach([
+                        ['fas fa-sun', 'Pencahayaan cukup, hindari backlight'],
+                        ['fas fa-face-smile', 'Wajah lurus ke kamera'],
+                        ['fas fa-rotate', 'Variasikan sudut sedikit (kiri, kanan, lurus)'],
+                        ['fas fa-mask', 'Lepas masker/kacamata jika memungkinkan'],
+                    ] as [$icon, $tip])
+                    <li class="flex items-start gap-2 text-xs text-blue-700 dark:text-blue-300">
+                        <i class="{{ $icon }} mt-0.5 text-blue-400 w-3 flex-shrink-0"></i>
+                        {{ $tip }}
+                    </li>
+                    @endforeach
+                </ul>
+            </div>
+
+            {{-- Tombol Simpan --}}
+            <button @click="submitEnroll()"
+                    :disabled="photos.length === 0 || loading"
+                    class="w-full py-4 rounded-2xl font-bold text-white transition shadow-lg flex items-center justify-center gap-2
+                           disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none
+                           bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700
+                           shadow-purple-500/30">
+                <template x-if="loading">
+                    <svg class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+                    </svg>
+                </template>
+                <template x-if="!loading">
+                    <i class="fas fa-fingerprint"></i>
+                </template>
+                <span x-text="loading ? 'Memproses AI...' : 'Simpan Enrollment'"></span>
+            </button>
+
+            {{-- Hapus enrollment --}}
+            @if($student->hasFaceEnrolled())
+            <button @click="deleteEnroll()"
+                    class="w-full py-2.5 rounded-xl text-sm text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300
+                           border border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/20 transition flex items-center justify-center gap-2">
+                <i class="fas fa-trash-alt"></i> Hapus Data Wajah
+            </button>
+            @endif
+
+        </div>
     </div>
 
-    {{-- Tombol aksi --}}
-    <div class="flex gap-3">
-        <button @click="capturePhoto()"
-                :disabled="!cameraActive || photos.length >= 5"
-                class="flex-1 bg-gray-800 hover:bg-gray-900 disabled:opacity-40 text-white font-semibold py-3 rounded-xl transition">
-            📸 Ambil Foto
-        </button>
-        <button @click="submitEnroll()"
-                :disabled="photos.length === 0 || loading"
-                class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white font-semibold py-3 rounded-xl transition flex items-center justify-center gap-2">
-            <svg x-show="loading" class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
-            </svg>
-            <span x-text="loading ? 'Memproses...' : 'Simpan Enrollment'"></span>
-        </button>
+    {{-- Toast notifikasi --}}
+    <div x-show="toast.show"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 translate-y-4"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed bottom-6 right-6 z-50 max-w-sm w-full"
+         style="display: none;">
+        <div class="rounded-2xl shadow-xl p-4 flex items-start gap-3"
+             :class="toast.type === 'success' ? 'bg-green-50 dark:bg-green-900 border border-green-200 dark:border-green-700' : 'bg-red-50 dark:bg-red-900 border border-red-200 dark:border-red-700'">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+                 :class="toast.type === 'success' ? 'bg-green-100 dark:bg-green-800' : 'bg-red-100 dark:bg-red-800'">
+                <i :class="toast.type === 'success' ? 'fas fa-check text-green-600' : 'fas fa-times text-red-600'"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm" :class="toast.type === 'success' ? 'text-green-800 dark:text-green-200' : 'text-red-800 dark:text-red-200'"
+                   x-text="toast.title"></p>
+                <p class="text-xs mt-0.5" :class="toast.type === 'success' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'"
+                   x-text="toast.message"></p>
+            </div>
+        </div>
     </div>
-
-    {{-- Hapus enrollment --}}
-    @if($student->hasFaceEnrolled())
-    <div class="pt-4 border-t border-gray-200">
-        <button @click="deleteEnroll()"
-                class="text-sm text-red-500 hover:text-red-700 transition">
-            🗑️ Hapus data wajah siswa ini
-        </button>
-    </div>
-    @endif
 
 </div>
 
@@ -126,21 +278,29 @@ function faceEnroll() {
         photos: [],
         cameraActive: false,
         loading: false,
+        flashing: false,
         stream: null,
+        toast: { show: false, type: 'success', title: '', message: '' },
 
         async startCamera() {
             try {
                 this.stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: 'user', width: 640, height: 480 }
+                    video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
                 });
                 this.$refs.video.srcObject = this.stream;
                 this.cameraActive = true;
             } catch (e) {
-                alert('Tidak bisa akses kamera: ' + e.message);
+                this.showToast('error', 'Kamera Gagal', e.message);
             }
         },
 
         capturePhoto() {
+            if (!this.cameraActive || this.photos.length >= 5) return;
+
+            // Flash effect
+            this.flashing = true;
+            setTimeout(() => this.flashing = false, 150);
+
             const video  = this.$refs.video;
             const canvas = document.createElement('canvas');
             canvas.width  = video.videoWidth  || 640;
@@ -150,7 +310,7 @@ function faceEnroll() {
         },
 
         async submitEnroll() {
-            if (this.photos.length === 0) return;
+            if (this.photos.length === 0 || this.loading) return;
             this.loading = true;
             try {
                 const res = await fetch('/api/face/enroll', {
@@ -166,31 +326,37 @@ function faceEnroll() {
                 });
                 const data = await res.json();
                 if (data.success) {
-                    alert(`✅ Enrollment berhasil!\nQuality: ${(data.quality_score * 100).toFixed(0)}%\nFoto dipakai: ${data.faces_used}`);
-                    location.reload();
+                    this.showToast('success', 'Enrollment Berhasil!',
+                        `Quality ${(data.quality_score * 100).toFixed(0)}% · ${data.faces_used} foto diproses`);
+                    setTimeout(() => location.reload(), 1800);
                 } else {
-                    alert('❌ ' + (data.message || 'Enrollment gagal'));
+                    this.showToast('error', 'Enrollment Gagal', data.message || 'Tidak ada wajah terdeteksi');
                 }
             } catch (e) {
-                alert('Error: ' + e.message);
+                this.showToast('error', 'Error', e.message);
             } finally {
                 this.loading = false;
             }
         },
 
         async deleteEnroll() {
-            if (!confirm('Hapus data wajah siswa ini?')) return;
+            if (!confirm('Hapus data wajah siswa ini? Siswa harus enrollment ulang.')) return;
             const res = await fetch('/api/face/enroll/{{ $student->id }}', {
                 method: 'DELETE',
                 headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
             });
             const data = await res.json();
             if (data.success) {
-                alert('Data wajah berhasil dihapus.');
-                location.reload();
+                this.showToast('success', 'Data Wajah Dihapus', 'Siswa perlu enrollment ulang');
+                setTimeout(() => location.reload(), 1500);
             } else {
-                alert('Gagal: ' + data.message);
+                this.showToast('error', 'Gagal', data.message);
             }
+        },
+
+        showToast(type, title, message) {
+            this.toast = { show: true, type, title, message };
+            setTimeout(() => this.toast.show = false, 4000);
         },
     };
 }
