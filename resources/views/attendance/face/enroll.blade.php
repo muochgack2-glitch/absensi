@@ -100,7 +100,7 @@
                 {{-- Video: aspect 16/9 agar proporsional di semua layar --}}
                 <div class="relative bg-black select-none" style="aspect-ratio: 16/9; max-height: 320px; cursor: default;">
                     <video class="w-full h-full object-cover outline-none select-none"
-                           style="cursor: default; pointer-events: none;"
+                           style="cursor: default; pointer-events: none; outline: none !important; border: none !important; box-shadow: none !important;"
                            autoplay playsinline x-ref="video"
                            tabindex="-1"></video>
 
@@ -386,4 +386,13 @@ function faceEnroll() {
     };
 }
 </script>
+
+<style>
+/* Hilangkan focus ring browser pada video element */
+video:focus, video:focus-visible {
+    outline: none !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+</style>
 </x-app-layout>
