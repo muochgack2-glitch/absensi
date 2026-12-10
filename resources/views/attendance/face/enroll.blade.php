@@ -105,19 +105,23 @@
                     {{-- Canvas — display yang dilihat user --}}
                     <canvas class="w-full h-full object-cover" x-ref="canvas" style="display: block;"></canvas>
 
-                    {{-- Frame guide — absolute positioning tanpa flexbox untuk avoid artifacts --}}
-                    <div class="absolute pointer-events-none select-none" 
-                         x-show="cameraActive" 
-                         style="top: 50%; left: 50%; transform: translate(-50%, -50%); width: 128px; height: 176px; z-index: 10;">
-                        {{-- Sudut kiri atas --}}
-                        <div class="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-purple-400 rounded-tl-lg"></div>
-                        {{-- Sudut kanan atas --}}
-                        <div class="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-purple-400 rounded-tr-lg"></div>
-                        {{-- Sudut kiri bawah --}}
-                        <div class="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-purple-400 rounded-bl-lg"></div>
-                        {{-- Sudut kanan bawah --}}
-                        <div class="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-purple-400 rounded-br-lg"></div>
-                    </div>
+                    {{-- Frame guide — SVG approach untuk avoid DOM rendering artifacts --}}
+                    <svg class="absolute inset-0 pointer-events-none" x-show="cameraActive" style="z-index: 10;" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet">
+                        <defs>
+                            <style>
+                                .frame-corner { stroke: rgb(192, 132, 252); stroke-width: 8; fill: none; stroke-linecap: round; }
+                            </style>
+                        </defs>
+                        <!-- Center frame: 128x176 centered in 640x360 → x: 256, y: 92 -->
+                        <!-- Top-left corner -->
+                        <path class="frame-corner" d="M 256 116 L 256 92 L 280 92" />
+                        <!-- Top-right corner -->
+                        <path class="frame-corner" d="M 360 92 L 384 92 L 384 116" />
+                        <!-- Bottom-left corner -->
+                        <path class="frame-corner" d="M 256 244 L 256 268 L 280 268" />
+                        <!-- Bottom-right corner -->
+                        <path class="frame-corner" d="M 384 244 L 384 268 L 360 268" />
+                    </svg>
 
                     {{-- Counter foto --}}
                     <div class="absolute top-2 right-2 bg-black/70 backdrop-blur-sm text-white text-xs px-2.5 py-1 rounded-full flex items-center gap-1.5" x-show="cameraActive" style="z-index: 20;">
