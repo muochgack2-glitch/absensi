@@ -97,17 +97,18 @@
                     </div>
                 </div>
 
-                {{-- Video: tinggi fixed agar tombol tidak perlu scroll --}}
-                <div class="relative bg-black" style="height: 260px;">
+                {{-- Video: aspect 16/9 agar proporsional di semua layar --}}
+                <div class="relative bg-black" style="aspect-ratio: 16/9; max-height: 320px;">
                     <video class="w-full h-full object-cover" autoplay playsinline x-ref="video"></video>
 
                     {{-- Overlay panduan wajah --}}
                     <div class="absolute inset-0 flex items-center justify-center pointer-events-none" x-show="cameraActive">
-                        <div class="relative w-28 h-36">
-                            <div class="absolute top-0 left-0 w-5 h-5 border-t-4 border-l-4 border-purple-400 rounded-tl-lg"></div>
-                            <div class="absolute top-0 right-0 w-5 h-5 border-t-4 border-r-4 border-purple-400 rounded-tr-lg"></div>
-                            <div class="absolute bottom-0 left-0 w-5 h-5 border-b-4 border-l-4 border-purple-400 rounded-bl-lg"></div>
-                            <div class="absolute bottom-0 right-0 w-5 h-5 border-b-4 border-r-4 border-purple-400 rounded-br-lg"></div>
+                        <div class="relative w-32 h-44">
+                            <div class="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-purple-400 rounded-tl-lg"></div>
+                            <div class="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-purple-400 rounded-tr-lg"></div>
+                            <div class="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-purple-400 rounded-bl-lg"></div>
+                            <div class="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-purple-400 rounded-br-lg"></div>
+                            <p class="absolute -bottom-6 left-1/2 -translate-x-1/2 text-white/70 text-xs whitespace-nowrap">Posisikan wajah di sini</p>
                         </div>
                     </div>
 
