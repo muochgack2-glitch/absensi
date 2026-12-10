@@ -105,27 +105,31 @@
                     {{-- Canvas — display yang dilihat user --}}
                     <canvas class="w-full h-full object-cover" x-ref="canvas" style="display: block;"></canvas>
 
-                    {{-- TEST 1: Frame guide only --}}
-                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none" x-show="cameraActive" style="z-index: 10;">
-                        <div class="relative w-32 h-44">
-                            <div class="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-purple-400 rounded-tl-lg"></div>
-                            <div class="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-purple-400 rounded-tr-lg"></div>
-                            <div class="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-purple-400 rounded-bl-lg"></div>
-                            <div class="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-purple-400 rounded-br-lg"></div>
-                        </div>
+                    {{-- Frame guide — absolute positioning tanpa flexbox untuk avoid artifacts --}}
+                    <div class="absolute pointer-events-none select-none" 
+                         x-show="cameraActive" 
+                         style="top: 50%; left: 50%; transform: translate(-50%, -50%); width: 128px; height: 176px; z-index: 10;">
+                        {{-- Sudut kiri atas --}}
+                        <div class="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-purple-400 rounded-tl-lg"></div>
+                        {{-- Sudut kanan atas --}}
+                        <div class="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-purple-400 rounded-tr-lg"></div>
+                        {{-- Sudut kiri bawah --}}
+                        <div class="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-purple-400 rounded-bl-lg"></div>
+                        {{-- Sudut kanan bawah --}}
+                        <div class="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-purple-400 rounded-br-lg"></div>
                     </div>
 
-                    {{-- DISABLED: Counter & Progress bar
-                    <div class="absolute top-2 right-2 bg-black/70 backdrop-blur-sm text-white text-xs px-2.5 py-1 rounded-full flex items-center gap-1.5" x-show="cameraActive">
+                    {{-- Counter foto --}}
+                    <div class="absolute top-2 right-2 bg-black/70 backdrop-blur-sm text-white text-xs px-2.5 py-1 rounded-full flex items-center gap-1.5" x-show="cameraActive" style="z-index: 20;">
                         <i class="fas fa-images text-purple-400 text-xs"></i>
                         <span x-text="photos.length + '/5'"></span>
                     </div>
 
-                    <div class="absolute bottom-0 left-0 right-0 h-1 bg-black/30" x-show="cameraActive">
+                    {{-- Progress bar foto --}}
+                    <div class="absolute bottom-0 left-0 right-0 h-1 bg-black/30" x-show="cameraActive" style="z-index: 20;">
                         <div class="h-full bg-purple-500 transition-all duration-300"
                              :style="'width: ' + (photos.length / 5 * 100) + '%'"></div>
                     </div>
-                    --}}
 
                     {{-- Overlay mulai kamera --}}
                     <div class="absolute inset-0 flex flex-col items-center justify-center bg-gray-900/95 gap-3"
