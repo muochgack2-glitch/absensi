@@ -9,7 +9,7 @@
 
 | Fase | Nama | Status |
 |---|---|---|
-| **Fase 1** | Setup Infrastruktur | 🔄 In Progress |
+| **Fase 1** | Setup Infrastruktur | 🔄 In Progress — Kode selesai, tunggu deploy ke Server Cadangan |
 | Fase 2 | Database & Enrollment | ⏳ Belum |
 | Fase 3 | Integrasi Verifikasi ke Absensi | ⏳ Belum |
 | Fase 4 | Liveness Check & Tuning | ⏳ Belum |
@@ -24,6 +24,8 @@
 - [x] Branch `staging` dibuat dari `main`
 - [x] Branch `staging` sudah push ke `origin/staging`
 - [x] `face_detector_plan.md` direvisi dan di-commit ke `main`
+- [x] Skeleton kode face-service (FastAPI) dibuat dan push ke `staging`
+- [x] Skeleton kode Laravel (Service, Command, Controller, View, Migration) dibuat dan push ke `staging`
 - [ ] Server Cadangan sudah clone branch `staging`
       ```bash
       git clone -b staging https://github.com/muochgack2-glitch/absensi.git absensi_staging
@@ -69,8 +71,8 @@
 
 ### 1.4 Kode FastAPI (`main.py` dan struktur folder)
 
-- [ ] File `main.py` sudah dibuat di `/www/wwwroot/face-service/`
-- [ ] Struktur folder sesuai spesifikasi:
+- [x] File `main.py` sudah dibuat di `face-service/`
+- [x] Struktur folder sesuai spesifikasi:
   ```
   face-service/
   ├── main.py
@@ -82,14 +84,14 @@
   │   └── matcher.py
   ├── models/
   │   └── schemas.py
-  ├── .env
+  ├── .env.example
   └── requirements.txt
   ```
-- [ ] Endpoint `GET /health` sudah berjalan
-- [ ] Endpoint `POST /enroll` sudah berjalan
-- [ ] Endpoint `POST /verify` sudah berjalan
-- [ ] Endpoint `POST /seed` sudah berjalan
-- [ ] Auth middleware (`X-Internal-Key`) sudah diimplementasikan
+- [ ] Endpoint `GET /health` sudah berjalan (di server)
+- [ ] Endpoint `POST /enroll` sudah berjalan (di server)
+- [ ] Endpoint `POST /verify` sudah berjalan (di server)
+- [ ] Endpoint `POST /seed` sudah berjalan (di server)
+- [ ] Auth middleware (`X-Internal-Key`) sudah berjalan (di server)
 - [ ] Model InsightFace `buffalo_l` berhasil di-load (cek log startup)
 
 ### 1.5 Supervisor aaPanel
