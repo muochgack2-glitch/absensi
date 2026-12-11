@@ -97,8 +97,8 @@
                     </div>
                 </div>
 
-                {{-- Canvas dengan overlay — test identify culprit --}}
-                <div class="relative bg-black" style="aspect-ratio: 16/9; max-height: 320px; cursor: default; overflow: hidden;">
+                {{-- Canvas dengan overlay — responsive aspect ratio --}}
+                <div class="relative bg-black" style="aspect-ratio: 16/9; max-height: 320px; cursor: default; overflow: hidden;" class="sm:max-h-[280px] lg:max-h-[320px]">
                     {{-- Video hidden — hanya untuk stream source --}}
                     <video style="display: none;" autoplay playsinline muted x-ref="video"></video>
                     
@@ -170,7 +170,8 @@
                                    disabled:opacity-40 disabled:cursor-not-allowed
                                    bg-gray-700 hover:bg-gray-600 text-white">
                         <i class="fas fa-camera"></i>
-                        <span x-text="photos.length >= 5 ? 'Foto Penuh (5/5)' : 'Ambil Foto (' + photos.length + '/5)'"></span>
+                        <span class="hidden sm:inline" x-text="photos.length >= 5 ? 'Foto Penuh (5/5)' : 'Ambil Foto (' + photos.length + '/5)'"></span>
+                        <span class="sm:hidden" x-text="photos.length + '/5'"></span>
                     </button>
                     <button @click="stopCamera()"
                             x-show="cameraActive"
@@ -192,7 +193,7 @@
                         <i class="fas fa-images text-purple-500"></i> Foto Diambil
                     </h3>
                 </div>
-                <div class="p-4 grid grid-cols-5 gap-2">
+                <div class="p-4 grid grid-cols-3 sm:grid-cols-5 gap-2">
                     <template x-for="(photo, i) in photos" :key="i">
                         <div class="relative aspect-square rounded-lg overflow-hidden bg-gray-100 group">
                             <img :src="photo" class="w-full h-full object-cover">
