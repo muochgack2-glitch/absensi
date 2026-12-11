@@ -163,12 +163,13 @@
                                    bg-purple-600 hover:bg-purple-700 text-white shadow shadow-purple-500/30">
                         <i class="fas fa-play"></i> Mulai Kamera
                     </button>
-                    <button @click="capturePhoto()"
+                    <button @click="console.log('[CLICK TEST] Button clicked!'); capturePhoto()"
                             x-show="cameraActive"
                             :disabled="photos.length >= 5"
                             class="flex-1 py-2.5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2
                                    disabled:opacity-40 disabled:cursor-not-allowed
-                                   bg-gray-700 hover:bg-gray-600 text-white">
+                                   bg-gray-700 hover:bg-gray-600 text-white"
+                            style="pointer-events: auto !important;">
                         <i class="fas fa-camera"></i>
                         <span class="hidden sm:inline" x-text="photos.length >= 5 ? 'Foto Penuh (5/5)' : 'Ambil Foto (' + photos.length + '/5)'"></span>
                         <span class="sm:hidden" x-text="photos.length + '/5'"></span>
