@@ -329,23 +329,30 @@ function faceEnroll() {
         },
 
         startRenderLoop() {
+            console.log('[DEBUG] startRenderLoop called');
             const video = this.$refs.video;
             const canvas = this.$refs.canvas;
             const ctx = canvas.getContext('2d');
             
             // Wait for video dimensions to be available
             if (!video.videoWidth || !video.videoHeight) {
+                console.log('[DEBUG] Video not ready, retry in 100ms...');
                 setTimeout(() => this.startRenderLoop(), 100);
                 return;
             }
+            
+            console.log('[DEBUG] Video ready:', video.videoWidth, 'x', video.videoHeight);
             
             // Set canvas size to match container (maintaining aspect ratio)
             const container = canvas.parentElement;
             canvas.width = container.clientWidth;
             canvas.height = container.clientHeight;
+            
+            console.log('[DEBUG] Canvas size set to:', canvas.width, 'x', canvas.height);
 
             const render = () => {
                 if (!this.cameraActive) {
+                    console.log('[DEBUG] Render loop stopped (camera inactive)');
                     return;
                 }
                 
@@ -356,6 +363,7 @@ function faceEnroll() {
                 this.animationId = requestAnimationFrame(render);
             };
             
+            console.log('[DEBUG] Starting render loop...');
             render();
         },
 
@@ -377,13 +385,19 @@ function faceEnroll() {
         },
 
         capturePhoto() {
+            console.log('[DEBUG] capturePhoto called, cameraActive:', this.cameraActive, 'photos.length:', this.photos.length);
+            
             if (!this.cameraActive || this.photos.length >= 5) return;
 
             const canvas = this.$refs.canvas;
             const video = this.$refs.video;
             
+            console.log('[DEBUG] Canvas:', canvas.width, 'x', canvas.height);
+            console.log('[DEBUG] Video:', video.videoWidth, 'x', video.videoHeight);
+            
             // Validate canvas has content
             if (!canvas.width || !canvas.height || !video.videoWidth) {
+                console.error('[DEBUG] Validation failed - canvas or video not ready');
                 this.showToast('error', 'Gagal', 'Kamera belum siap, tunggu sebentar');
                 return;
             }
@@ -395,6 +409,7 @@ function faceEnroll() {
             try {
                 // Capture dari canvas
                 const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                console.log('[DEBUG] DataURL length:', dataUrl.length, 'First 100 chars:', dataUrl.substring(0, 100));
                 
                 // Validate data URL tidak kosong
                 if (!dataUrl || dataUrl === 'data:,') {
@@ -402,8 +417,10 @@ function faceEnroll() {
                 }
                 
                 this.photos.push(dataUrl);
+                console.log('[DEBUG] Photo added, total photos:', this.photos.length);
+                console.log('[DEBUG] Photos array:', this.photos);
             } catch (e) {
-                console.error('Capture error:', e);
+                console.error('[DEBUG] Capture error:', e);
                 this.showToast('error', 'Gagal Ambil Foto', 'Coba lagi dalam beberapa detik');
             }
         },
