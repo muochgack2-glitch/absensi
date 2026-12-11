@@ -333,17 +333,23 @@ function faceEnroll() {
             const canvas = this.$refs.canvas;
             const ctx = canvas.getContext('2d');
             
-            // Set canvas size to match video aspect ratio
+            // Wait for video dimensions to be available
+            if (!video.videoWidth || !video.videoHeight) {
+                setTimeout(() => this.startRenderLoop(), 100);
+                return;
+            }
+            
+            // Set canvas size to match container (maintaining aspect ratio)
             const container = canvas.parentElement;
             canvas.width = container.clientWidth;
             canvas.height = container.clientHeight;
 
             const render = () => {
-                if (!this.cameraActive || !video.videoWidth) {
+                if (!this.cameraActive) {
                     return;
                 }
                 
-                // Draw video frame to canvas
+                // Draw video frame to canvas (fill entire canvas)
                 ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
                 
                 // Continue loop
@@ -373,13 +379,33 @@ function faceEnroll() {
         capturePhoto() {
             if (!this.cameraActive || this.photos.length >= 5) return;
 
+            const canvas = this.$refs.canvas;
+            const video = this.$refs.video;
+            
+            // Validate canvas has content
+            if (!canvas.width || !canvas.height || !video.videoWidth) {
+                this.showToast('error', 'Gagal', 'Kamera belum siap, tunggu sebentar');
+                return;
+            }
+
             // Flash effect
             this.flashing = true;
             setTimeout(() => this.flashing = false, 150);
 
-            // Capture langsung dari canvas (sudah berisi frame terbaru)
-            const canvas = this.$refs.canvas;
-            this.photos.push(canvas.toDataURL('image/jpeg', 0.85));
+            try {
+                // Capture dari canvas
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                
+                // Validate data URL tidak kosong
+                if (!dataUrl || dataUrl === 'data:,') {
+                    throw new Error('Canvas kosong');
+                }
+                
+                this.photos.push(dataUrl);
+            } catch (e) {
+                console.error('Capture error:', e);
+                this.showToast('error', 'Gagal Ambil Foto', 'Coba lagi dalam beberapa detik');
+            }
         },
 
         async submitEnroll() {
