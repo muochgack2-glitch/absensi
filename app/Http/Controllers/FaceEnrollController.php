@@ -15,8 +15,11 @@ class FaceEnrollController extends Controller
      * Halaman enrollment wajah per siswa.
      * GET /attendance/students/{student}/face-enroll
      */
-    public function show(AttendanceStudent $student)
+    public function show(int $student)
     {
+        $student = AttendanceStudent::withoutGlobalScope('tahun_ajaran')
+            ->findOrFail($student);
+
         return view('attendance.face.enroll', compact('student'));
     }
 
@@ -45,7 +48,7 @@ class FaceEnrollController extends Controller
             ], 503);
         }
 
-        if (!$result['success']) {
+        if (empty($result['success'])) {
             return response()->json([
                 'success' => false,
                 'message' => $result['message'] ?? 'Tidak ada wajah terdeteksi',
@@ -71,8 +74,11 @@ class FaceEnrollController extends Controller
      * Hapus embedding wajah siswa.
      * DELETE /api/face-enroll/{student}
      */
-    public function destroy(AttendanceStudent $student): JsonResponse
+    public function destroy(int $student): JsonResponse
     {
+        $student = AttendanceStudent::withoutGlobalScope('tahun_ajaran')
+            ->findOrFail($student);
+
         $student->update([
             'face_embedding'   => null,
             'face_enrolled_at' => null,

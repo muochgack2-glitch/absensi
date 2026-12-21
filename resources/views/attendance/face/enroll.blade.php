@@ -97,46 +97,45 @@
                     </div>
                 </div>
 
-                {{-- Canvas dengan overlay — responsive aspect ratio --}}
-                <div class="relative bg-black" style="aspect-ratio: 16/9; max-height: 320px; cursor: default; overflow: hidden;" class="sm:max-h-[280px] lg:max-h-[320px]">
-                    {{-- Video hidden — hanya untuk stream source --}}
-                    <video style="display: none;" autoplay playsinline muted x-ref="video"></video>
-                    
-                    {{-- Canvas — display yang dilihat user --}}
-                    <canvas class="w-full h-full object-cover" x-ref="canvas" style="display: block;"></canvas>
+                {{-- Video preview dengan overlay — responsive aspect ratio --}}
+                <div class="relative bg-black overflow-hidden select-none sm:max-h-[280px] lg:max-h-[320px]"
+                     style="aspect-ratio: 16/9; max-height: 320px; cursor: default;">
+                    {{-- Video live preview (native — tanpa display:none agar decode frame stabil di semua browser) --}}
+                    <video x-ref="video"
+                           autoplay playsinline muted
+                           tabindex="-1"
+                           class="w-full h-full object-cover pointer-events-none select-none"
+                           style="transform: scaleX(-1); outline: none; caret-color: transparent;"></video>
 
-                    {{-- Frame guide — SVG approach untuk avoid DOM rendering artifacts --}}
-                    <svg class="absolute inset-0 pointer-events-none" x-show="cameraActive" style="z-index: 10;" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet">
+                    {{-- Frame guide SVG --}}
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none" x-show="cameraActive" style="z-index: 10; display: none;" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet">
                         <defs>
                             <style>
                                 .frame-corner { stroke: rgb(192, 132, 252); stroke-width: 8; fill: none; stroke-linecap: round; }
                             </style>
                         </defs>
                         <!-- Center frame: 128x176 centered in 640x360 → x: 256, y: 92 -->
-                        <!-- Top-left corner -->
                         <path class="frame-corner" d="M 256 116 L 256 92 L 280 92" />
-                        <!-- Top-right corner -->
                         <path class="frame-corner" d="M 360 92 L 384 92 L 384 116" />
-                        <!-- Bottom-left corner -->
                         <path class="frame-corner" d="M 256 244 L 256 268 L 280 268" />
-                        <!-- Bottom-right corner -->
                         <path class="frame-corner" d="M 384 244 L 384 268 L 360 268" />
                     </svg>
 
                     {{-- Counter foto --}}
-                    <div class="absolute top-2 right-2 bg-black/70 backdrop-blur-sm text-white text-xs px-2.5 py-1 rounded-full flex items-center gap-1.5" x-show="cameraActive" style="z-index: 20;">
+                    <div class="absolute top-2 right-2 bg-black/70 backdrop-blur-sm text-white text-xs px-2.5 py-1 rounded-full flex items-center gap-1.5 pointer-events-none" x-show="cameraActive" style="z-index: 20; display: none;">
                         <i class="fas fa-images text-purple-400 text-xs"></i>
                         <span x-text="photos.length + '/5'"></span>
                     </div>
 
                     {{-- Progress bar foto --}}
-                    <div class="absolute bottom-0 left-0 right-0 h-1 bg-black/30" x-show="cameraActive" style="z-index: 20;">
+                    <div class="absolute bottom-0 left-0 right-0 h-1 bg-black/30 pointer-events-none" x-show="cameraActive" style="z-index: 20; display: none;">
                         <div class="h-full bg-purple-500 transition-all duration-300"
                              :style="'width: ' + (photos.length / 5 * 100) + '%'"></div>
                     </div>
 
                     {{-- Overlay mulai kamera --}}
                     <div class="absolute inset-0 flex flex-col items-center justify-center bg-gray-900/95 gap-3"
+                         style="z-index: 15;"
                          x-show="!cameraActive">
                         <div class="w-14 h-14 rounded-full bg-purple-500/20 flex items-center justify-center">
                             <i class="fas fa-camera text-purple-400 text-2xl"></i>
@@ -152,29 +151,31 @@
                          x-show="flashing"
                          x-transition:enter="transition-opacity duration-75"
                          x-transition:leave="transition-opacity duration-150"
-                         style="display:none;"></div>
+                         style="z-index: 30; display: none;"></div>
                 </div>
 
                 {{-- Tombol di bawah video — selalu terlihat tanpa scroll --}}
-                <div class="p-3 flex gap-2 bg-gray-900">
-                    <button @click="startCamera()"
+                <div class="p-3 flex gap-2 bg-gray-900 relative" style="z-index: 25;">
+                    <button type="button"
+                            @click="startCamera()"
                             x-show="!cameraActive"
                             class="flex-1 py-2.5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2
                                    bg-purple-600 hover:bg-purple-700 text-white shadow shadow-purple-500/30">
                         <i class="fas fa-play"></i> Mulai Kamera
                     </button>
-                    <button @click="console.log('[CLICK TEST] Button clicked!'); capturePhoto()"
+                    <button type="button"
+                            @click="capturePhoto()"
                             x-show="cameraActive"
                             :disabled="photos.length >= 5"
                             class="flex-1 py-2.5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2
                                    disabled:opacity-40 disabled:cursor-not-allowed
-                                   bg-gray-700 hover:bg-gray-600 text-white"
-                            style="pointer-events: auto !important;">
+                                   bg-gray-700 hover:bg-gray-600 text-white">
                         <i class="fas fa-camera"></i>
                         <span class="hidden sm:inline" x-text="photos.length >= 5 ? 'Foto Penuh (5/5)' : 'Ambil Foto (' + photos.length + '/5)'"></span>
                         <span class="sm:hidden" x-text="photos.length + '/5'"></span>
                     </button>
-                    <button @click="stopCamera()"
+                    <button type="button"
+                            @click="stopCamera()"
                             x-show="cameraActive"
                             class="px-3 py-2.5 rounded-xl text-sm transition bg-gray-700 hover:bg-gray-600 text-gray-300"
                             title="Matikan Kamera">
@@ -195,11 +196,12 @@
                     </h3>
                 </div>
                 <div class="p-4 grid grid-cols-3 sm:grid-cols-5 gap-2">
-                    <template x-for="(photo, i) in photos" :key="i">
+                    <template x-for="(photo, i) in photos" :key="photo.id">
                         <div class="relative aspect-square rounded-lg overflow-hidden bg-gray-100 group">
-                            <img :src="photo" class="w-full h-full object-cover">
+                            <img :src="photo.url" class="w-full h-full object-cover" :alt="'Foto ' + (i + 1)">
                             <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
-                                <button @click="photos.splice(i, 1)"
+                                <button type="button"
+                                        @click="photos.splice(i, 1)"
                                         class="w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full text-xs flex items-center justify-center transition">
                                     <i class="fas fa-times"></i>
                                 </button>
@@ -209,7 +211,7 @@
                                  x-text="i + 1"></div>
                         </div>
                     </template>
-                    <template x-for="i in (5 - photos.length)" :key="'e'+i">
+                    <template x-for="i in Math.max(0, 5 - photos.length)" :key="'e'+i">
                         <div class="aspect-square rounded-lg bg-gray-50 dark:bg-gray-700 border-2 border-dashed border-gray-200 dark:border-gray-600 flex items-center justify-center">
                             <i class="fas fa-plus text-gray-300 dark:text-gray-600 text-xs"></i>
                         </div>
@@ -243,7 +245,8 @@
             </div>
 
             {{-- Tombol Simpan --}}
-            <button @click="submitEnroll()"
+            <button type="button"
+                    @click="submitEnroll()"
                     :disabled="photos.length === 0 || loading"
                     class="w-full py-4 rounded-2xl font-bold text-white transition shadow-lg flex items-center justify-center gap-2
                            disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none
@@ -263,9 +266,12 @@
 
             {{-- Hapus enrollment --}}
             @if($student->hasFaceEnrolled())
-            <button @click="deleteEnroll()"
+            <button type="button"
+                    @click="deleteEnroll()"
+                    :disabled="loading"
                     class="w-full py-2.5 rounded-xl text-sm text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300
-                           border border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/20 transition flex items-center justify-center gap-2">
+                           border border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/20 transition flex items-center justify-center gap-2
+                           disabled:opacity-40 disabled:cursor-not-allowed">
                 <i class="fas fa-trash-alt"></i> Hapus Data Wajah
             </button>
             @endif
@@ -304,68 +310,48 @@
 function faceEnroll() {
     return {
         photos: [],
+        nextPhotoId: 1,
         cameraActive: false,
         loading: false,
         flashing: false,
         stream: null,
-        animationId: null,
+        toastTimer: null,
         toast: { show: false, type: 'success', title: '', message: '' },
 
-        async startCamera() {
-            try {
-                this.stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
-                });
-                const video = this.$refs.video;
-                video.srcObject = this.stream;
-                
-                // Wait for video ready, then start render loop
-                video.addEventListener('loadedmetadata', () => {
-                    this.cameraActive = true;
-                    this.startRenderLoop();
-                }, { once: true });
-            } catch (e) {
-                this.showToast('error', 'Kamera Gagal', e.message);
-            }
+        init() {
+            window.addEventListener('beforeunload', () => this.stopCamera());
         },
 
-        startRenderLoop() {
-            console.log('[DEBUG] startRenderLoop called');
-            const video = this.$refs.video;
-            const canvas = this.$refs.canvas;
-            const ctx = canvas.getContext('2d');
-            
-            // Wait for video dimensions to be available
-            if (!video.videoWidth || !video.videoHeight) {
-                console.log('[DEBUG] Video not ready, retry in 100ms...');
-                setTimeout(() => this.startRenderLoop(), 100);
+        async startCamera() {
+            this.stopCamera();
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                this.showToast('error', 'Kamera Tidak Didukung', 'Browser ini tidak mendukung akses kamera atau halaman bukan HTTPS.');
                 return;
             }
-            
-            console.log('[DEBUG] Video ready:', video.videoWidth, 'x', video.videoHeight);
-            
-            // Set canvas size to match container (maintaining aspect ratio)
-            const container = canvas.parentElement;
-            canvas.width = container.clientWidth;
-            canvas.height = container.clientHeight;
-            
-            console.log('[DEBUG] Canvas size set to:', canvas.width, 'x', canvas.height);
 
-            const render = () => {
-                if (!this.cameraActive) {
-                    console.log('[DEBUG] Render loop stopped (camera inactive)');
-                    return;
+            try {
+                try {
+                    this.stream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+                        audio: false,
+                    });
+                } catch (err) {
+                    if (err.name === 'OverconstrainedError' || err.name === 'NotFoundError') {
+                        this.stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                    } else {
+                        throw err;
+                    }
                 }
-                
-                // Draw video frame to canvas (fill entire canvas)
-                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                
-                // Continue loop
-                this.animationId = requestAnimationFrame(render);
-            };
-            
-            console.log('[DEBUG] Starting render loop...');
-            render();
+
+                const video = this.$refs.video;
+                video.srcObject = this.stream;
+                await video.play();
+                this.cameraActive = true;
+            } catch (e) {
+                this.stopCamera();
+                this.showToast('error', 'Kamera Gagal', e.message || 'Izin kamera ditolak atau tidak tersedia.');
+            }
         },
 
         stopCamera() {
@@ -373,57 +359,54 @@ function faceEnroll() {
                 this.stream.getTracks().forEach(t => t.stop());
                 this.stream = null;
             }
-            if (this.animationId) {
-                cancelAnimationFrame(this.animationId);
-                this.animationId = null;
+            const video = this.$refs?.video;
+            if (video) {
+                video.srcObject = null;
             }
             this.cameraActive = false;
-            
-            // Clear canvas
-            const canvas = this.$refs.canvas;
-            const ctx = canvas.getContext('2d');
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
         },
 
         capturePhoto() {
-            console.log('[DEBUG] capturePhoto called, cameraActive:', this.cameraActive, 'photos.length:', this.photos.length);
-            
             if (!this.cameraActive || this.photos.length >= 5) return;
 
-            const canvas = this.$refs.canvas;
             const video = this.$refs.video;
-            
-            console.log('[DEBUG] Canvas:', canvas.width, 'x', canvas.height);
-            console.log('[DEBUG] Video:', video.videoWidth, 'x', video.videoHeight);
-            
-            // Validate canvas has content
-            if (!canvas.width || !canvas.height || !video.videoWidth) {
-                console.error('[DEBUG] Validation failed - canvas or video not ready');
-                this.showToast('error', 'Gagal', 'Kamera belum siap, tunggu sebentar');
+            if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
+                this.showToast('error', 'Kamera Belum Siap', 'Tunggu sebentar hingga gambar kamera muncul.');
                 return;
             }
 
-            // Flash effect
             this.flashing = true;
             setTimeout(() => this.flashing = false, 150);
 
             try {
-                // Capture dari canvas
-                const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-                console.log('[DEBUG] DataURL length:', dataUrl.length, 'First 100 chars:', dataUrl.substring(0, 100));
-                
-                // Validate data URL tidak kosong
+                // Capture langsung dari <video> pada resolusi asli agar wajah tidak terdistorsi
+                const offscreen = document.createElement('canvas');
+                offscreen.width = video.videoWidth;
+                offscreen.height = video.videoHeight;
+                const ctx = offscreen.getContext('2d');
+                ctx.drawImage(video, 0, 0, offscreen.width, offscreen.height);
+
+                const dataUrl = offscreen.toDataURL('image/jpeg', 0.85);
                 if (!dataUrl || dataUrl === 'data:,') {
-                    throw new Error('Canvas kosong');
+                    throw new Error('Frame kamera kosong');
                 }
-                
-                this.photos.push(dataUrl);
-                console.log('[DEBUG] Photo added, total photos:', this.photos.length);
-                console.log('[DEBUG] Photos array:', this.photos);
+
+                this.photos.push({ id: this.nextPhotoId++, url: dataUrl });
             } catch (e) {
-                console.error('[DEBUG] Capture error:', e);
-                this.showToast('error', 'Gagal Ambil Foto', 'Coba lagi dalam beberapa detik');
+                this.showToast('error', 'Gagal Ambil Foto', e.message || 'Coba lagi dalam beberapa detik.');
             }
+        },
+
+        csrfToken() {
+            return document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+        },
+
+        async parseJsonResponse(res) {
+            const contentType = res.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) {
+                return await res.json();
+            }
+            return { success: false, message: `Server mengembalikan respons tidak valid (HTTP ${res.status})` };
         },
 
         async submitEnroll() {
@@ -434,15 +417,17 @@ function faceEnroll() {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken(),
                     },
                     body: JSON.stringify({
                         student_id: {{ $student->id }},
-                        images: this.photos,
+                        images: this.photos.map(p => p.url),
                     }),
                 });
-                const data = await res.json();
-                if (data.success) {
+                const data = await this.parseJsonResponse(res);
+                if (res.ok && data.success) {
+                    this.stopCamera();
                     this.showToast('success', 'Enrollment Berhasil!',
                         `Quality ${(data.quality_score * 100).toFixed(0)}% · ${data.faces_used} foto diproses`);
                     setTimeout(() => location.reload(), 1800);
@@ -450,40 +435,44 @@ function faceEnroll() {
                     this.showToast('error', 'Enrollment Gagal', data.message || 'Tidak ada wajah terdeteksi');
                 }
             } catch (e) {
-                this.showToast('error', 'Error', e.message);
+                this.showToast('error', 'Error', e.message || 'Koneksi ke server gagal');
             } finally {
                 this.loading = false;
             }
         },
 
         async deleteEnroll() {
+            if (this.loading) return;
             if (!confirm('Hapus data wajah siswa ini? Siswa harus enrollment ulang.')) return;
-            const res = await fetch('/api/face/enroll/{{ $student->id }}', {
-                method: 'DELETE',
-                headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
-            });
-            const data = await res.json();
-            if (data.success) {
-                this.showToast('success', 'Data Wajah Dihapus', 'Siswa perlu enrollment ulang');
-                setTimeout(() => location.reload(), 1500);
-            } else {
-                this.showToast('error', 'Gagal', data.message);
+            this.loading = true;
+            try {
+                const res = await fetch('/api/face/enroll/{{ $student->id }}', {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken(),
+                    },
+                });
+                const data = await this.parseJsonResponse(res);
+                if (res.ok && data.success) {
+                    this.showToast('success', 'Data Wajah Dihapus', 'Siswa perlu enrollment ulang');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    this.showToast('error', 'Gagal', data.message || 'Gagal menghapus data wajah');
+                }
+            } catch (e) {
+                this.showToast('error', 'Error', e.message || 'Koneksi ke server gagal');
+            } finally {
+                this.loading = false;
             }
         },
 
         showToast(type, title, message) {
             this.toast = { show: true, type, title, message };
-            setTimeout(() => this.toast.show = false, 4000);
+            if (this.toastTimer) clearTimeout(this.toastTimer);
+            this.toastTimer = setTimeout(() => this.toast.show = false, 4000);
         },
     };
 }
 </script>
-
-<style>
-/* Canvas approach — no browser video artifacts */
-canvas {
-    display: block;
-    background: #000;
-}
-</style>
 </x-app-layout>
